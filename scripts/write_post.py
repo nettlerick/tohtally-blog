@@ -7,7 +7,7 @@ Runs in GitHub Actions (see .github/workflows/tohtally-blog.yml). No server, no 
 
 Environment:
   GEMINI_API_KEY   required (free key from Google AI Studio)
-  GEMINI_MODEL     optional, e.g. "gemini-2.5-flash"; otherwise the newest stable Flash model is used
+  GEMINI_MODEL     optional, e.g. "gemini-3.5-flash-lite"; otherwise a Flash model is picked
   BLOG_MODE        "auto" (scheduled: posts once a week at a random daytime slot) or "now"
   BLOG_TOPIC       optional, write about this instead of picking from config/topics.json
   PEXELS_API_KEY / UNSPLASH_ACCESS_KEY   optional extra photo sources
@@ -32,6 +32,7 @@ IMAGES = ROOT / "images"
 CONFIG = ROOT / "config"
 TZ = ZoneInfo("Europe/London")
 SITE = "https://tohtally.com"
+LOGO_IMAGE = f"{SITE}/logo.png"
 UA = "TohtallyBlogBot/1.0 (+https://tohtally.com/blog)"
 MOCK = os.environ.get("BLOG_MOCK") == "1"
 
@@ -49,6 +50,12 @@ SWAP = {  # last-resort plain replacements if a revision still slips
     "seamless": "smooth", "seamlessly": "smoothly", "robust": "solid", "crucial": "important", "pivotal": "key",
     "foster": "build", "harness": "use", "elevate": "improve", "empower": "help", "plethora": "lot", "myriad": "many",
     "boasts": "has", "serves as": "is", "stands as": "is", "embark on": "start", "unlock": "open up",
+}
+
+BLOCKED_PHOTO_WORDS = {
+    "nsfw", "nude", "naked", "topless", "lingerie", "bikini", "underwear", "bra", "thong",
+    "erotic", "sensual", "sexy", "provocative", "boudoir", "fetish", "stripper", "burlesque",
+    "webcam", "playboy", "pinup", "pin-up", "bare chest", "bare skin", "cleavage", "intimate",
 }
 
 
@@ -118,6 +125,7 @@ def pick_topic(index):
 def gemini_model(key):
     want = os.environ.get("GEMINI_MODEL", "").strip()
     if want:
+        log("model:", want)
         return want
     try:
         _, _, b = http(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key={key}", timeout=30)
@@ -125,19 +133,19 @@ def gemini_model(key):
                  if "generateContent" in m.get("supportedGenerationMethods", [])]
     except Exception as e:
         log("could not list models:", e)
-        return "gemini-2.5-flash"
+        return "gemini-3.5-flash-lite"
     def ok(n):
-        return "flash" in n and not any(x in n for x in ("lite", "image", "tts", "audio", "live", "preview", "exp", "thinking"))
+        return "flash" in n and not any(x in n for x in ("image", "tts", "audio", "live", "preview", "exp", "thinking"))
     def ver(n):
         m = re.search(r"(\d+(?:\.\d+)?)", n)
         return float(m.group(1)) if m else 0
     cands = sorted([n for n in names if ok(n)], key=ver, reverse=True)
-    pick = cands[0] if cands else next((n for n in names if "flash" in n), "gemini-2.5-flash")
+    pick = cands[0] if cands else next((n for n in names if "flash" in n), "gemini-3.5-flash-lite")
     log("model:", pick)
     return pick
 
 
-def gemini(key, model, system, prompt, search=True):
+def gemini(key, model, system, prompt, search=False):
     if MOCK:
         return mock_draft(prompt)
     body = {
@@ -162,7 +170,7 @@ def gemini(key, model, system, prompt, search=True):
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors="ignore")[:300]
             log(f"Gemini HTTP {e.code}: {msg}")
-            if search and e.code == 400:      # this model doesn't allow search here: try without
+            if search and e.code == 400:
                 body.pop("tools", None); search = False; continue
             if e.code in (429, 500, 503):
                 time.sleep(20 * (attempt + 1)); continue
@@ -201,7 +209,7 @@ Today's date: {today:%d %B %Y}
 Recent titles (don't repeat their angle or opening):
 {recent}
 
-Use Google Search to check any fact, rule or figure you mention, and only list sources you actually used.
+Only list sources you actually used and already know to be accurate.
 Prefer UK public sources (gov.uk, MoneyHelper, Citizens Advice, ONS, Which?) or well-known publications.
 
 {FORMAT}"""
@@ -310,13 +318,43 @@ def strip_dead_links(body, good):
 OK_LICENCES = {"cc0", "pdm", "by", "by-sa"}
 
 
+def is_appropriate_photo(candidate, query):
+    haystack = " ".join([
+        query or "",
+        str(candidate.get("url") or ""),
+        str(candidate.get("page") or ""),
+        str(candidate.get("creator") or ""),
+        str(candidate.get("title") or ""),
+    ]).lower()
+    for bad in BLOCKED_PHOTO_WORDS:
+        if re.search(r"(?<![a-z0-9])" + re.escape(bad) + r"(?![a-z0-9])", haystack):
+            log(f"skip photo (blocked term '{bad}'):", candidate.get("url"))
+            return False
+    return True
+
+
+def sanitize_photo_query(query, cat):
+    fallbacks = {
+        "Splitting": "friends sharing coffee",
+        "Budgeting": "notebook pen desk",
+        "Trips": "friends walking outdoors",
+        "Home": "bright living room table",
+        "Everyday": "two friends talking cafe",
+        "Inside Tohtally": "person holding phone cafe",
+    }
+    words = [w for w in re.findall(r"[a-z0-9]+", (query or "").lower()) if w not in BLOCKED_PHOTO_WORDS]
+    cleaned = " ".join(words[:4]).strip()
+    return cleaned or fallbacks.get(cat, "friends sharing coffee")
+
+
 def openverse(q):
     url = "https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
         {"q": q, "license": ",".join(OK_LICENCES), "aspect_ratio": "wide", "size": "large", "mature": "false", "page_size": 20})
     _, _, b = http(url, timeout=40)
     for r in json.loads(b).get("results", []):
         if (r.get("width") or 0) >= 1200 and r.get("url"):
-            yield {"url": r["url"], "creator": r.get("creator") or "Unknown",
+            yield {"url": r["url"], "title": r.get("title") or "",
+                   "creator": r.get("creator") or "Unknown",
                    "creator_url": r.get("creator_url") or r.get("foreign_landing_url"),
                    "license": ("CC " + r["license"].upper() + " " + (r.get("license_version") or "")).strip()
                    if r.get("license") not in ("cc0", "pdm") else ("CC0" if r["license"] == "cc0" else "Public domain"),
@@ -337,7 +375,8 @@ def commons(q):
         if not re.search(r"CC0|Public domain|CC BY(-SA)? \d", lic, re.I) or (ii.get("width") or 0) < 1200:
             continue
         artist = re.sub("<[^>]+>", "", (md.get("Artist") or {}).get("value", "Unknown")).strip()
-        yield {"url": ii.get("thumburl") or ii.get("url"), "creator": artist or "Unknown", "creator_url": ii.get("descriptionurl"),
+        yield {"url": ii.get("thumburl") or ii.get("url"), "title": p.get("title") or "",
+               "creator": artist or "Unknown", "creator_url": ii.get("descriptionurl"),
                "license": lic, "license_url": (md.get("LicenseUrl") or {}).get("value"), "page": ii.get("descriptionurl"),
                "provider": "Wikimedia Commons"}
 
@@ -349,7 +388,8 @@ def pexels(q):
     _, _, b = http("https://api.pexels.com/v1/search?" + urllib.parse.urlencode({"query": q, "orientation": "landscape", "per_page": 15}),
                    headers={"Authorization": k}, timeout=40)
     for p in json.loads(b).get("photos", []):
-        yield {"url": p["src"]["large2x"], "creator": p.get("photographer", "Unknown"), "creator_url": p.get("photographer_url"),
+        yield {"url": p["src"]["large2x"], "title": p.get("alt") or "",
+               "creator": p.get("photographer", "Unknown"), "creator_url": p.get("photographer_url"),
                "license": "Pexels licence", "license_url": "https://www.pexels.com/license/", "page": p.get("url"), "provider": "Pexels"}
 
 
@@ -360,7 +400,8 @@ def unsplash(q):
     _, _, b = http("https://api.unsplash.com/search/photos?" + urllib.parse.urlencode({"query": q, "orientation": "landscape", "per_page": 15}),
                    headers={"Authorization": "Client-ID " + k}, timeout=40)
     for p in json.loads(b).get("results", []):
-        yield {"url": p["urls"]["regular"], "creator": p["user"]["name"], "creator_url": p["user"]["links"]["html"] + "?utm_source=tohtally&utm_medium=referral",
+        yield {"url": p["urls"]["regular"], "title": p.get("alt_description") or p.get("description") or "",
+               "creator": p["user"]["name"], "creator_url": p["user"]["links"]["html"] + "?utm_source=tohtally&utm_medium=referral",
                "license": "Unsplash licence", "license_url": "https://unsplash.com/license", "page": p["links"]["html"], "provider": "Unsplash"}
 
 
@@ -384,17 +425,21 @@ def find_photo(query, cat, slug):
         im = Image.new("RGB", (1600, 900), (22, 163, 74)); ImageDraw.Draw(im).rectangle((80, 80, 1520, 820), outline=(255, 255, 255), width=12)
         out = IMAGES / f"{slug}.jpg"; im.save(out, "JPEG", quality=80)
         return {"file": out.name, "creator": "Test", "license": "CC0", "provider": "Test", "page": None, "creator_url": None, "license_url": None}
-    queries = [query, " ".join(query.split()[:2]), {"Splitting": "friends restaurant dinner", "Budgeting": "household budget notebook",
-               "Trips": "friends travel holiday", "Home": "shared flat kitchen", "Everyday": "friends coffee",
-               "Inside Tohtally": "smartphone hands"}.get(cat, "friends dinner")]
+    safe_query = sanitize_photo_query(query, cat)
+    queries = [safe_query, " ".join(safe_query.split()[:2]), {"Splitting": "friends sharing coffee", "Budgeting": "notebook pen desk",
+               "Trips": "friends walking outdoors", "Home": "bright living room table", "Everyday": "two friends talking cafe",
+               "Inside Tohtally": "person holding phone cafe"}.get(cat, "friends sharing coffee")]
     for q in queries:
         for source in (pexels, unsplash, openverse, commons):
             try:
                 for c in source(q):
+                    if not is_appropriate_photo(c, q):
+                        continue
                     try:
                         _, _, raw = http(c["url"], timeout=60)
                         out = IMAGES / f"{slug}.jpg"
                         save_photo(raw, out)
+                        c.pop("title", None)
                         c["file"] = out.name
                         log(f"photo: {c['provider']} / {c['creator']} / {c['license']}")
                         return c
@@ -456,7 +501,7 @@ def main():
     system = (CONFIG / "style.md").read_text() + "\n\n" + (CONFIG / "facts.md").read_text()
     model = "mock" if MOCK else gemini_model(key)
 
-    text, grounded = gemini(key, model, system, build_prompt(cat, topic, index, now))
+    text, grounded = gemini(key, model, system, build_prompt(cat, topic, index, now), search=False)
     d = parse(text)
     issues = problems(d)
     if issues:
@@ -495,7 +540,7 @@ def main():
         "summary": d.get("SUMMARY", ""), "tags": [t.strip().lower() for t in d.get("TAGS", "").split(",") if t.strip()][:5],
         "read_min": max(2, round(words / 220)), "image": {**photo, "alt": d.get("IMAGE_ALT", "")},
         "body": blocks(body), "sources": srcs, "linkedin": d.get("LINKEDIN", ""), "model": model,
-        "author": {"name": "Ricky Mehta", "role": "Founder, Tohtally"},
+        "author": {"name": "Tohtally editors", "role": "Editorial team", "avatar": LOGO_IMAGE},
     }
     (POSTS / f"{slug}.json").write_text(json.dumps(post, ensure_ascii=False, indent=1))
     card = {k: post[k] for k in ("slug", "title", "date", "category", "topic", "excerpt", "read_min", "tags")}
