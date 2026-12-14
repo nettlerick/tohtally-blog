@@ -1,0 +1,65 @@
+name: Tohtally blog
+
+# Runs every 3 hours; the script posts once a week, at a random daytime slot (07:00-22:00 London).
+# "Run workflow" on the Actions tab writes a post straight away.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional: write about this instead of a topic from the list"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: tohtally-blog
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow (for the photo)
+        run: pip install --quiet pillow
+
+      - name: Write this week's post
+        id: write
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          BLOG_MODE: ${{ github.event_name == 'workflow_dispatch' && 'now' || 'auto' }}
+          BLOG_TOPIC: ${{ github.event.inputs.topic }}
+        run: python scripts/write_post.py
+
+      - name: Save it to the repo
+        if: steps.write.outputs.slug != ''
+        run: |
+          git config user.name "Tohtally blog"
+          git config user.email "blog-bot@users.noreply.github.com"
+          git add posts images
+          git commit -m "Post: ${{ steps.write.outputs.title }}"
+          git push
+
+      - name: Share on LinkedIn
+        if: steps.write.outputs.slug != ''
+        env:
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          LINKEDIN_ORG_ID: ${{ secrets.LINKEDIN_ORG_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 120
+          python scripts/linkedin.py "${{ steps.write.outputs.slug }}"
