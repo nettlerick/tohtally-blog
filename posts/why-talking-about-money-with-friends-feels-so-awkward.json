@@ -1,0 +1,74 @@
+{
+ "slug": "why-talking-about-money-with-friends-feels-so-awkward",
+ "title": "Why talking about money with friends feels so awkward",
+ "date": "2026-12-14T19:05+00:00",
+ "category": "Everyday",
+ "topic": "Money conversations between friends: what makes them easier",
+ "excerpt": "Money between friends does not have to be awkward. A few simple rules change how you split bills and plan trips together.",
+ "standfirst": "The moment the bill arrives usually brings a familiar silence. Changing how you talk about shared costs takes very little effort.",
+ "summary": "Money conversations with friends often feel tense because we leave them too late. Setting clear expectations before a dinner or holiday removes the awkwardness. Using shared tools like Tohtally helps keep track of who owes what without endless chasing.",
+ "tags": [
+  "friends",
+  "splitting costs",
+  "money",
+  "everyday money"
+ ],
+ "read_min": 2,
+ "image": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/DSC_7119_Three_friends_share_a_lively_moment_at_a_cozy_restaurant_table_-_one_man_standing_and_smiling_as_he_chats_while_the_others_listen_and_laugh_over_drinks_and_dinner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "creator": "PattayaPatrol",
+  "creator_url": "https://www.flickr.com/people/PattayaPatrol",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=200217414",
+  "provider": "Wikimedia",
+  "file": "why-talking-about-money-with-friends-feels-so-awkward.jpg",
+  "alt": "Three friends sitting at a wooden restaurant table, looking at bills and smiling over dinner."
+ },
+ "body": [
+  {
+   "t": "p",
+   "x": "There is a specific kind of silence that drops over a table when the bill lands. Someone stares at their water glass. Someone else reaches for their phone and starts tapping a calculator with deep concentration. Everyone knows the bill needs to be divided, but nobody wants to be the person who brings up the maths."
+  },
+  {
+   "t": "p",
+   "x": "We treat money between friends as a social risk. We worry about sounding tight, or worse, looking disorganised. So we say things like do not worry about it, we will sort it later. Later almost never happens. Someone pays for the taxis, someone else buys the round of drinks, and by Sunday night three people are carrying a quiet resentment about thirty pounds."
+  },
+  {
+   "t": "p",
+   "x": "The fix is not becoming a human spreadsheet. The fix is moving the money conversation to the beginning of the evening rather than the end."
+  },
+  {
+   "t": "p",
+   "x": "My rule is simple. Before anyone orders a starter, you agree the ground rules. If it is a birthday meal, you split the main food evenly and everyone pays for their own drinks. If you are sharing a holiday house, you map out who is buying the groceries before you reach the supermarket aisle."
+  },
+  {
+   "t": "p",
+   "x": "When you remove the guesswork, you remove the embarrassment. People are much happier to pay their share when they know the rules in advance."
+  },
+  {
+   "t": "p",
+   "x": "The awkwardness usually comes from ambiguity. If your friend owes you money for a concert ticket from three weeks ago, sending a sudden text out of the blue feels aggressive. It feels much lighter when you log shared expenses in Tohtally as they happen, so the running total is just a fact rather than a debt you have to chase."
+  },
+  {
+   "t": "p",
+   "x": "Keeping track in real time means nobody has to do an audit at the end of a long weekend. You can just look at the screen and see the balance."
+  },
+  {
+   "t": "p",
+   "x": "We also make the mistake of assuming everyone has the same spending comfort. A restaurant that feels casual to one person might stretch another person's monthly food budget. If you are planning a group outing, always offer a cheaper alternative or make it easy for people to opt out of the expensive bits without making excuses."
+  },
+  {
+   "t": "p",
+   "x": "Money is just a tool for doing things together. The goal is to spend time with your friends, not to turn every dinner into a financial negotiation. Say what you are spending before you spend it, keep the tally honest, and let the rest go."
+  }
+ ],
+ "sources": [],
+ "linkedin": "Money conversations with friends usually stall because we leave them too late. Setting clear expectations before a holiday or dinner removes the tension.\n\n{LINK}\n\n#money #friends #budgeting",
+ "model": "gemini-3.5-flash-lite",
+ "author": {
+  "name": "Tohtally editors",
+  "role": "Editorial team",
+  "avatar": "https://tohtally.com/logo.png"
+ }
+}
