@@ -1,0 +1,78 @@
+{
+ "slug": "asking-your-money-questions-in-plain-words-and-what",
+ "title": "Asking your money questions in plain words and what an assistant can do",
+ "date": "2026-12-27T20:01+00:00",
+ "category": "Inside Tohtally",
+ "topic": "Asking your money questions in plain words: what an assistant like Tally is good for",
+ "excerpt": "A look at how plain-language assistants help you find out who owes what without searching through old receipts.",
+ "standfirst": "**We look at how typing a quick question about what you owe can save you scrolling through weeks of receipts.**",
+ "summary": "Asking your money questions in plain words is much easier than digging through old spreadsheets. We explore how an assistant like Tally helps you quickly check balances, log expenses, and settle up without scrolling through weeks of transactions.",
+ "tags": [
+  "shared expenses",
+  "budgeting",
+  "money management",
+  "personal finance"
+ ],
+ "read_min": 2,
+ "image": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Moto_Q9h_in_box_%281718542592%29.jpg",
+  "creator": "Alpha from Melbourne, Australia",
+  "creator_url": "https://www.flickr.com/people/10559879@N00",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=3464021",
+  "provider": "Wikimedia",
+  "file": "asking-your-money-questions-in-plain-words-and-what.jpg",
+  "alt": "A person looking down at their smartphone screen while sitting at a wooden kitchen table."
+ },
+ "body": [
+  {
+   "t": "p",
+   "x": "We have all been in the middle of a busy week when someone asks a straightforward question about money. Perhaps you are trying to remember if you paid your share of the electricity bill last Tuesday, or maybe a friend wants to know how much they owe from your recent holiday."
+  },
+  {
+   "t": "p",
+   "x": "Finding the answer usually involves opening a banking app, scrolling through endless transaction histories, or checking a notes app on your phone. By the time you find the correct figure, you have spent ten minutes looking in three different places, wondering if you missed a payment further down the page."
+  },
+  {
+   "t": "p",
+   "x": "Our view is that everyday money management should not feel like an archaeological dig. When you want to know where your money went, you should be able to ask in plain words and get an immediate answer without opening half a dozen menus."
+  },
+  {
+   "t": "p",
+   "x": "This is where conversational assistants in finance apps come in. Instead of tapping through various screens to find a specific balance, you simply type what you need to know in normal language."
+  },
+  {
+   "t": "p",
+   "x": "You can ask questions the way you would ask a person standing next to you. You might type what do I owe, or ask how much Sarah spent on dinner last night, or check your current balance in a shared group before you head out for the evening."
+  },
+  {
+   "t": "p",
+   "x": "An assistant reads through your recorded expenses and gives you the exact figure straight away. It does not replace your own judgment, but it saves you the tedious work of hunting through receipts and manual calculations."
+  },
+  {
+   "t": "p",
+   "x": "Beyond answering questions, these assistants can also help you log expenses as they happen. If you just paid for a taxi or picked up milk for the flat, you can type a quick note to add it to your group without handling multiple tabs while standing on the pavement."
+  },
+  {
+   "t": "p",
+   "x": "We have designed Tally in Tohtally to handle these everyday tasks quietly in the background. It stays out of your way until you need a quick answer or a hand sorting out a shared payment."
+  },
+  {
+   "t": "p",
+   "x": "The goal is to remove the friction that makes talking about money feel like a chore. When checking your balance takes five seconds, sorting out shared costs becomes just another normal part of the day rather than an administrative task you put off until the weekend."
+  },
+  {
+   "t": "p",
+   "x": "Take a quick look at your current shared expenses today and see how much simpler it is when the answers are right where you need them."
+  }
+ ],
+ "sources": [],
+ "linkedin": "Finding out who owes what usually means scrolling through weeks of messages, spreadsheets, and receipts. \n\nWe think asking a simple question should be enough to get a straight answer about your shared expenses. \n\nRead more about how plain-language assistants help make everyday money management easier:\n{LINK}\n\n#sharedexpenses #budgeting #moneymanagement",
+ "model": "gemini-3.5-flash-lite",
+ "author": {
+  "name": "Tohtally editors",
+  "role": "Editorial team",
+  "avatar": "https://tohtally.com/logo.png"
+ }
+}
